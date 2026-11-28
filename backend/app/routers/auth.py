@@ -27,7 +27,7 @@ def register(body: RegisterIn, request: Request, resp: Response, db: Session = D
     if db.scalar(select(User).where(User.email == email)):
         raise HTTPException(409, "Email already registered")
     u = User(email=email, name=body.name.strip(), phone=body.phone, password_hash=hash_password(body.password),
-             role="admin" if email in settings.admin_emails else "citizen")
+             role="citizen")
     db.add(u)
     db.flush()
     audit(db, u, "user.register", "user", u.id, request=request)
