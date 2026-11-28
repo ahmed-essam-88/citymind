@@ -8,13 +8,29 @@ from .db import Base, SessionLocal, engine
 from .routers import admin, ai_routes, auth, map as map_router, reports, worker
 
 
+def _init_db():
+    """Create tables + reference data. Safe when several serverless instances start at once."""
+    import time
+    from .cli import ensure_reference_data
+    for attempt in range(4):
+        try:
+            with engine.begin() as conn:
+                if engine.dialect.name == "postgresql":
+                    conn.exec_driver_sql("SELECT pg_advisory_xact_lock(727272)")
+                Base.metadata.create_all(conn)
+            with SessionLocal() as db:
+                ensure_reference_data(db)
+                db.commit()
+            return
+        except Exception:
+            if attempt == 3:
+                raise
+            time.sleep(1 + attempt)
+
+
 @asynccontextmanager
 async def lifespan(app):
-    # Tables are created by Alembic migrations in production; create_all is a safety net for first run.
-    Base.metadata.create_all(engine)
-    from .cli import ensure_reference_data
-    with SessionLocal() as db:
-        ensure_reference_data(db)
+    _init_db()
     yield
 
 
