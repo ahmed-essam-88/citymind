@@ -1,0 +1,24 @@
+# Free self-hosted stack: PostgreSQL + API + web. Run: docker compose up --build
+services:
+  db:
+    image: postgres:16-alpine
+    environment: { POSTGRES_USER: citymind, POSTGRES_PASSWORD: citymind, POSTGRES_DB: citymind }
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U citymind"], interval: 5s, retries: 10 }
+  api:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql+psycopg://citymind:citymind@db:5432/citymind
+      SECRET_KEY: ${SECRET_KEY:-change-me}
+      ADMIN_EMAILS: ${ADMIN_EMAILS:-}
+      CORS_ORIGINS: http://localhost:3000
+      UPLOAD_DIR: /data/uploads
+    volumes: [uploads:/data/uploads]
+    depends_on: { db: { condition: service_healthy } }
+    ports: ["8000:8000"]
+  web:
+    build: ./frontend
+    environment: { API_URL: "http://api:8000" }
+    depends_on: [api]
+    ports: ["3000:3000"]
+volumes: { pgdata: {}, uploads: {} }
