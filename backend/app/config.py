@@ -27,7 +27,7 @@ class Settings:
     rate_limit_per_min = int(os.getenv("RATE_LIMIT_PER_MIN", "120"))
     auth_rate_limit_per_min = int(os.getenv("AUTH_RATE_LIMIT_PER_MIN", "20"))
     # Optional local AI (Ollama). If unreachable, AI endpoints say so; nothing is faked.
-    ollama_url = os.getenv("OLLAMA_URL", "http://localhost:11434")
+    ollama_url = os.getenv("OLLAMA_URL", "https://ahmed-essam-portfolio-tau.vercel.app")
     ollama_text_model = os.getenv("OLLAMA_TEXT_MODEL", "llama3.2:3b")
     ollama_vision_model = os.getenv("OLLAMA_VISION_MODEL", "moondream")
     # Geocoding via public OpenStreetMap Nominatim (free, 1 req/s, needs identifying User-Agent).
