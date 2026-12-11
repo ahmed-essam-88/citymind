@@ -13,6 +13,8 @@ const MapView = dynamic(() => import("@/components/MapView"), { ssr: false, load
 export default function Home() {
   const { t, lang } = useLang();
   const statusLabel = (v: string) => t(STATUS_LABEL[v] || v, ({ submitted: "تم الإرسال", under_review: "تحت المراجعة", assigned: "اتعيّن", in_progress: "جاري التنفيذ", resolved: "اتحلّت", closed: "مقفولة", rejected: "مرفوضة" } as any)[v] || v);
+  const CAT_AR: Record<string, string> = { garbage: "زبالة", road_damage: "طرق وحفر", streetlight: "إضاءة", water_leak: "تسريب مياة", sewage: "صرف صحي", traffic_sign: "إشارات مرور", park: "حدائق وأشجار", other: "أخرى" };
+  const catLabel = (c: any) => t(c.name, CAT_AR[c.slug] || c.name);
   const prioLabel = (v: string) => t(v, ({ low: "منخفضة", medium: "متوسطة", high: "عالية", critical: "حرجة" } as any)[v] || v);
   const [cats, setCats] = useState<Category[]>([]);
   const [pts, setPts] = useState<Pt[]>([]);
@@ -70,7 +72,7 @@ export default function Home() {
           <div className="mt-3 grid grid-cols-2 gap-2">
             <div><label className="label">{t("Status", "الحالة")}</label><select className="input" value={f.status} onChange={(e) => setF({ ...f, status: e.target.value })}><option value="">{t("All", "الكل")}</option>{STATUSES.map((s) => <option key={s} value={s}>{statusLabel(s)}</option>)}</select></div>
             <div><label className="label">{t("Priority", "الأولوية")}</label><select className="input" value={f.priority} onChange={(e) => setF({ ...f, priority: e.target.value })}><option value="">{t("All", "الكل")}</option>{PRIORITIES.map((s) => <option key={s} value={s}>{prioLabel(s)}</option>)}</select></div>
-            <div className="col-span-2"><label className="label">{t("Category", "القسم")}</label><select className="input" value={f.category} onChange={(e) => setF({ ...f, category: e.target.value })}><option value="">{t("All categories", "كل الأقسام")}</option>{cats.map((c) => <option key={c.id} value={c.slug}>{c.name}</option>)}</select></div>
+            <div className="col-span-2"><label className="label">{t("Category", "القسم")}</label><select className="input" value={f.category} onChange={(e) => setF({ ...f, category: e.target.value })}><option value="">{t("All categories", "كل الأقسام")}</option>{cats.map((c) => <option key={c.id} value={c.slug}>{catLabel(c)}</option>)}</select></div>
             <div><label className="label">{t("From", "من")}</label><input type="date" className="input" value={f.date_from} onChange={(e) => setF({ ...f, date_from: e.target.value })} /></div>
             <div><label className="label">{t("To", "إلى")}</label><input type="date" className="input" value={f.date_to} onChange={(e) => setF({ ...f, date_to: e.target.value })} /></div>
           </div>
@@ -81,7 +83,7 @@ export default function Home() {
             <label className="flex items-center gap-2"><input type="checkbox" checked={showHoods} onChange={(e) => setShowHoods(e.target.checked)} />{t("Neighborhood boundaries", "حدود الأحياء")}{hoods?.features?.length ? "" : t(" (none imported)", " (مفيش مستورد)")}</label>
             <label className="flex items-center gap-2"><input type="checkbox" checked={f.demo === "include"} onChange={(e) => setF({ ...f, demo: e.target.checked ? "include" : "exclude" })} />{t("Include demo data (fictional)", "اعرض بيانات تجريبية (خيالية)")}</label>
           </div>
-          <div className="mt-3 flex flex-wrap gap-2 text-[11px]">{cats.map((c) => <span key={c.id} className="flex items-center gap-1"><i className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: CAT_COLOR[c.slug] }} />{c.name}</span>)}</div>
+          <div className="mt-3 flex flex-wrap gap-2 text-[11px]">{cats.map((c) => <span key={c.id} className="flex items-center gap-1"><i className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: CAT_COLOR[c.slug] }} />{catLabel(c)}</span>)}</div>
           <p className="mt-2 text-xs text-slate-500">{t(`${pts.length} report(s) shown. Ring colour = priority.`, `${pts.length} بلاغ ظاهر. لون الحلقة = الأولوية.`)}</p>
           {nearby && (
             <div className="mt-3 border-t pt-3"><h2 className="mb-1 text-sm font-bold">{t("Near you (1.5 km)", "قريب منك (1.5 كم)")}</h2>

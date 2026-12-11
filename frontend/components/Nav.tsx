@@ -29,9 +29,9 @@ export default function Nav() {
   return (
     <header className="sticky top-0 z-[1000] bg-ink text-slate-300 shadow-lg">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3">
-        <Link href="/" className="flex items-center gap-2 text-white"><Logo /><span className="text-lg font-extrabold tracking-wide">CITY<span className="text-brand-400">MIND</span></span></Link>
+        <Link href="/" className="flex shrink-0 items-center gap-2 text-white"><Logo /><span className="text-base font-extrabold tracking-wide sm:text-lg">CITY<span className="text-brand-400">MIND</span></span></Link>
         <nav className="hidden items-center gap-6 text-sm font-medium md:flex">{links}</nav>
-        <div className="flex items-center gap-3 text-sm">
+        <div className="flex items-center gap-2 text-sm sm:gap-3">
           {user ? (
             <>
               <div className="relative">
@@ -52,9 +52,9 @@ export default function Nav() {
               <button onClick={logout} className="btn btn-ghost !py-1 text-xs"><LogOut size={14} />{t("Logout", "خروج")}</button>
             </>
           ) : (
-            <><Link href="/login" className="hover:text-white">{t("Login", "دخول")}</Link><Link href="/register" className="btn btn-primary !py-1.5">{t("Sign up", "حساب جديد")}</Link></>
+            <><Link href="/login" className="hidden hover:text-white sm:inline">{t("Login", "دخول")}</Link><Link href="/register" className="btn btn-primary whitespace-nowrap !px-3 !py-1.5">{t("Sign up", "حساب جديد")}</Link></>
           )}
-          <button onClick={() => setLang(lang === "ar" ? "en" : "ar")} className="rounded-full border border-white/20 px-3 py-1 text-xs hover:bg-white/10" aria-label={t("Switch to Arabic", "التبديل للإنجليزي")}>{lang === "ar" ? "English" : "العربية"}</button>
+          <button onClick={() => setLang(lang === "ar" ? "en" : "ar")} className="whitespace-nowrap rounded-full border border-white/20 px-2 py-1 text-[11px] hover:bg-white/10 sm:px-3 sm:text-xs" aria-label={t("Switch to Arabic", "التبديل للإنجليزي")}>{lang === "ar" ? "English" : "العربية"}</button>
           <button className="md:hidden" onClick={() => setOpen(!open)} aria-label="Menu">{open ? <X /> : <Menu />}</button>
         </div>
       </div>
