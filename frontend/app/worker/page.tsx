@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { Camera, CheckCircle2, Play } from "lucide-react";
+import { useLang } from "@/lib/lang";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { Empty, Err, PriorityBadge, StatusBadge } from "@/components/ui";
@@ -35,20 +36,21 @@ function Task({ t, reload }: { t: any; reload: () => void }) {
 }
 
 export default function Worker() {
+  const { t: tr } = useLang();
   const { user, loading } = useAuth();
   const [tasks, setTasks] = useState<any[] | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const load = useCallback(() => api("/api/worker/tasks").then(setTasks).catch((e) => setErr(e.message)), []);
   useEffect(() => { if (user) load(); }, [user, load]);
   if (loading) return null;
-  if (!user) return <div className="p-8 text-center"><Link className="btn btn-primary" href="/login">Log in</Link></div>;
-  if (user.role !== "field_worker") return <div className="p-8"><Err e="This dashboard is for field workers." /></div>;
+  if (!user) return <div className="p-8 text-center"><Link className="btn btn-primary" href="/login">{tr("Log in", "دخول")}</Link></div>;
+  if (user.role !== "field_worker") return <div className="p-8"><Err e={tr("This dashboard is for field workers.", "لوحة التحكم دي لعمال الميدان.")} /></div>;
   const open = tasks?.filter((t) => t.status !== "completed") || []; const done = tasks?.filter((t) => t.status === "completed") || [];
   return (
-    <div className="mx-auto max-w-4xl space-y-4 p-4"><h1 className="text-2xl font-extrabold text-ink">My tasks</h1><Err e={err} />
-      {tasks && open.length === 0 && <Empty>No open tasks. New assignments appear here and in your notifications.</Empty>}
+    <div className="mx-auto max-w-4xl space-y-4 p-4"><h1 className="text-2xl font-extrabold text-ink">{tr("My tasks", "مهامي")}</h1><Err e={err} />
+      {tasks && open.length === 0 && <Empty>{tr("No open tasks. New assignments appear here and in your notifications.", "مفيش مهام مفتوحة. المهام الجديدة بتظهر هنا وفي الإشعارات.")}</Empty>}
       {open.map((t) => <Task key={t.assignment_id} t={t} reload={load} />)}
-      {done.length > 0 && <><h2 className="pt-4 font-bold text-slate-600">Completed</h2>{done.map((t) => <Task key={t.assignment_id} t={t} reload={load} />)}</>}
+      {done.length > 0 && <><h2 className="pt-4 font-bold text-slate-600">{tr("Completed", "مكتملة")}</h2>{done.map((t) => <Task key={t.assignment_id} t={t} reload={load} />)}</>}
     </div>
   );
 }
